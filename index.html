@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            background-color: #222;
+            color: #ccc;
+            font-family: sans-serif;
+        }
+        .board {
+            width: 600px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+
+            & > * {
+                border: 1px solid #ccc;
+                aspect-ratio: 1;
+                background-color: transparent;
+                cursor: pointer;
+                color: #ccc;
+                font-size: 5rem;
+
+                &:hover {
+                    background-color: #555;
+                }
+
+                &:active {
+                    background-color: #444;
+                }
+
+                &.highlighted {
+                    outline: 5px dashed #ccc;
+                    background-color: #333;
+                }
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Tic Tac Toe</h1>
+    <p class="status">It's X's turn.</p>
+    <div class="board">
+        <button></button>
+        <button></button>
+        <button></button>
+        <button></button>
+        <button></button>
+        <button></button>
+        <button></button>
+        <button></button>
+        <button></button>
+    </div>
+
+    <script>
+        /*
+            0 1 2
+            3 4 5
+            6 7 8
+        */
+
+        const wins = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ]
+
+        const state = {
+            board: [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ],
+            turn: "X",
+            winner: null,
+            draw: false,
+            disabled: false
+        }
+
+
+        const squares = document.querySelectorAll('.board button')
+        const statusP = document.querySelector('.status')
+
+        const toggleTurn = () => {
+            state.turn = state.turn === 'X' ? 'O' : 'X'
+        }
+
+        const reset = () => {
+            state.board.forEach((_, i) => state.board[i] = null)
+            state.turn = 'X'
+            state.winner = null
+            state.draw = false
+            state.disabled = false
+            squares.forEach(sq => {
+                sq.classList.remove('highlighted')
+            })
+            document.querySelector('.reset')?.remove()
+            updateState()
+        }
+
+        const displayResetButton = () => {
+            const btn = document.createElement('button')
+            btn.classList.add('reset')
+            btn.innerText = "Reset"
+            btn.addEventListener('click', reset)
+            statusP.insertAdjacentElement('afterend', btn)
+        }
+
+        const updateState = () => {
+
+            // update turn
+            if (state.draw) {
+                statusP.innerText = `It's a draw.`
+            } else if (state.winner) {
+                statusP.innerText = `${state.winner} won!`
+            } else {
+                statusP.innerText = `It's ${state.turn}'s turn.`
+            }
+
+            // reset
+            if (state.draw || state.winner) {
+                displayResetButton()
+            }
+
+            // update squares
+            state.board.forEach((v, i) => {
+                squares[i].innerText = v
+            })
+        }
+
+        const checkGameStatus = () => {
+            let includesNull = false
+
+            wins.forEach(([i0, i1, i2]) => {
+                const [x, y, z] = [state.board[i0], state.board[i1], state.board[i2]]
+                if ([x, y, z].includes(null)) {
+                    includesNull = true
+                    return
+                }
+                if (x === y && y === z) {
+                    state.winner = x;
+                    state.disabled = true;
+                    const winningSquares = [squares[i0], squares[i1], squares[i2]];
+                    winningSquares.forEach(sq => {
+                        sq.classList.add('highlighted')
+                    })
+                }
+            })
+
+            if (!includesNull && !state.winner) {
+                state.draw = true
+                state.disabled = true
+            }        
+        }
+
+        const handleSquareClick = (i) => {
+            if (state.disabled) return;
+            if (state.board[i]) return;
+
+            state.board[i] = state.turn
+            toggleTurn()
+            checkGameStatus()
+
+            updateState()
+        }
+
+        squares.forEach((sq, i) => {
+            sq.addEventListener('click', () => {
+                handleSquareClick(i)
+            })
+        })
+    </script>
+</body>
+</html>
